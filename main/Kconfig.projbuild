@@ -1,0 +1,22 @@
+menu "TwinA2DPSink"
+
+choice BOARD_TYPE
+    prompt "Target Board"
+    default BOARD_TYPE_ESP32_LYRAT_MINI
+    help
+        Select the physical board. Each board definition declares the audio
+        codec type and pin map. Codec drivers are implemented in a later step.
+
+    config BOARD_TYPE_ESP32_LYRAT_MINI
+        bool "esp32-lyrat-mini"
+        depends on IDF_TARGET_ESP32
+        help
+            Board definition in main/board/esp32-lyrat-mini.
+endchoice
+
+config BOARD_NAME
+    string
+    default "esp32-lyrat-mini" if BOARD_TYPE_ESP32_LYRAT_MINI
+    default "unknown"
+
+endmenu
