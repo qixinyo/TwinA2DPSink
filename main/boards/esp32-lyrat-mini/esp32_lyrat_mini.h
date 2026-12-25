@@ -21,7 +21,7 @@ enum class BoardButtonId {
 
 using BoardButtonCallback = void (*)(BoardButtonId id);
 
-// ESP32-LyraT-Mini V1.2 board. Codec driver init remains deferred.
+// ESP32-LyraT-Mini V1.2 board. GetAudioCodec constructs the ES8311 backend.
 class Esp32LyratMiniBoard : public Board {
  public:
   const char* GetName() const override;

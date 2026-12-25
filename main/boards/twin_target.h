@@ -1,5 +1,5 @@
-#ifndef TWIN_A2DP_SINK_MAIN_BOARD_INCLUDE_TWIN_TARGET_H_
-#define TWIN_A2DP_SINK_MAIN_BOARD_INCLUDE_TWIN_TARGET_H_
+#ifndef TWIN_A2DP_SINK_MAIN_BOARD_TWIN_TARGET_H_
+#define TWIN_A2DP_SINK_MAIN_BOARD_TWIN_TARGET_H_
 
 #include "sdkconfig.h"
 
@@ -15,4 +15,4 @@ inline constexpr bool kTwinTargetSupported = true;
 
 }  // namespace twin_a2dp_sink
 
-#endif  // TWIN_A2DP_SINK_MAIN_BOARD_INCLUDE_TWIN_TARGET_H_
+#endif  // TWIN_A2DP_SINK_MAIN_BOARD_TWIN_TARGET_H_

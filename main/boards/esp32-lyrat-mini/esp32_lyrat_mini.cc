@@ -1,5 +1,6 @@
 #include "esp32_lyrat_mini.h"
 
+#include <esp_err.h>
 #include <esp_log.h>
 
 #include "audio_codec.h"
@@ -24,6 +25,7 @@ const BoardAudioConfig& Esp32LyratMiniBoard::GetAudioConfig() const {
   static const BoardAudioConfig kConfig = {
       .codec_type = kAudioCodecType,
       .sample_rate = kAudioOutputSampleRate,
+      .input_sample_rate = kAudioInputSampleRate,
       .i2c_sda = kAudioCodecI2cSda,
       .i2c_scl = kAudioCodecI2cScl,
       .i2s_mclk = kAudioI2sGpioMclk,
@@ -33,6 +35,11 @@ const BoardAudioConfig& Esp32LyratMiniBoard::GetAudioConfig() const {
       .i2s_din = kAudioI2sGpioDin,
       .pa_pin = kAudioCodecPaPin,
       .i2c_addr = kAudioCodecI2cAddr,
+      .adc_i2s_mclk = kAudioAdcI2sGpioMclk,
+      .adc_i2s_bclk = kAudioAdcI2sGpioBclk,
+      .adc_i2s_ws = kAudioAdcI2sGpioWs,
+      .adc_i2s_din = kAudioAdcI2sGpioDin,
+      .adc_i2c_addr = kAudioAdcI2cAddr,
   };
   return kConfig;
 }
@@ -41,8 +48,9 @@ AudioCodec* Esp32LyratMiniBoard::GetAudioCodec() {
   if (codec_ == nullptr) {
     const auto& audio = GetAudioConfig();
     AudioCodecConfig codec_config = {
-        .type = audio.codec_type,
+        .type = kAudioCodecTypeEs8311,
         .sample_rate = audio.sample_rate,
+        .input_sample_rate = audio.input_sample_rate,
         .i2c_sda = audio.i2c_sda,
         .i2c_scl = audio.i2c_scl,
         .i2s_mclk = audio.i2s_mclk,
@@ -52,8 +60,19 @@ AudioCodec* Esp32LyratMiniBoard::GetAudioCodec() {
         .i2s_din = audio.i2s_din,
         .pa_pin = audio.pa_pin,
         .i2c_addr = audio.i2c_addr,
+        .adc_i2s_mclk = audio.adc_i2s_mclk,
+        .adc_i2s_bclk = audio.adc_i2s_bclk,
+        .adc_i2s_ws = audio.adc_i2s_ws,
+        .adc_i2s_din = audio.adc_i2s_din,
+        .adc_i2c_addr = audio.adc_i2c_addr,
     };
     codec_ = AudioCodecCreate(codec_config);
+    if (codec_ != nullptr) {
+      esp_err_t err = codec_->Initialize();
+      if (err != ESP_OK) {
+        ESP_LOGE(kTag, "ES8311 initialize failed: %s", esp_err_to_name(err));
+      }
+    }
   }
   return codec_;
 }
@@ -77,6 +96,14 @@ void Esp32LyratMiniBoard::OnButtonPlaceholder(BoardButtonId id) {
 
 void Esp32LyratMiniBoard::RegisterCodec() {
   AudioCodec* codec = GetAudioCodec();
+  if (codec == nullptr) {
+    ESP_LOGE(kTag, "codec create failed");
+    return;
+  }
+  esp_err_t err = codec->EnableOutput(true);
+  if (err != ESP_OK) {
+    ESP_LOGE(kTag, "codec output enable failed: %s", esp_err_to_name(err));
+  }
   ESP_LOGI(kTag, "registered codec type=%s", AudioCodecTypeName(codec->Type()));
 }
 

@@ -1,5 +1,5 @@
-#ifndef TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_SINK_H_
-#define TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_SINK_H_
+#ifndef TWIN_A2DP_SINK_MAIN_BT_SINK_BT_SINK_H_
+#define TWIN_A2DP_SINK_MAIN_BT_SINK_BT_SINK_H_
 
 #include <esp_err.h>
 
@@ -18,4 +18,4 @@ esp_err_t BtSinkDeinit(void);
 }  // namespace twin_a2dp_sink
 #endif
 
-#endif  // TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_SINK_H_
+#endif  // TWIN_A2DP_SINK_MAIN_BT_SINK_BT_SINK_H_

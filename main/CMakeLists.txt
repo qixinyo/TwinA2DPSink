@@ -2,7 +2,14 @@ set(SOURCES
     "main.cc"
     "audio/audio_codec.cc"
     "audio/audio_codec_type.cc"
-    "board/board.cc"
+    "audio/audio_i2c_bus.cc"
+    "audio/codecs/es8311_audio_codec.cc"
+    "audio/codecs/es7243_audio_codec.cc"
+    "audio/codecs/es8374_audio_codec.cc"
+    "audio/codecs/es8388_audio_codec.cc"
+    "audio/codecs/es8389_audio_codec.cc"
+    "audio/codecs/no_audio_codec.cc"
+    "boards/board.cc"
     "bt_sink/bt_sink.cc"
     "bt_sink/bt_gap.cc"
     "bt_sink/bt_a2dp_sink.cc"
@@ -12,11 +19,9 @@ set(SOURCES
 set(INCLUDE_DIRS
     "."
     "audio"
-    "audio/include"
-    "board"
-    "board/include"
+    "audio/codecs"
+    "boards"
     "bt_sink"
-    "bt_sink/include"
 )
 
 set(BOARD_DIR "")
@@ -35,16 +40,23 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION AND NOT BOARD_DIR)
 endif()
 
 file(GLOB BOARD_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/board/${BOARD_DIR}/*.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/board/${BOARD_DIR}/*.cc
-    ${CMAKE_CURRENT_SOURCE_DIR}/board/${BOARD_DIR}/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/boards/${BOARD_DIR}/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/boards/${BOARD_DIR}/*.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/boards/${BOARD_DIR}/*.c
 )
 list(APPEND SOURCES ${BOARD_SOURCES})
-list(APPEND INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/board/${BOARD_DIR})
+list(APPEND INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/boards/${BOARD_DIR})
 
 idf_component_register(
     SRCS ${SOURCES}
     INCLUDE_DIRS ${INCLUDE_DIRS}
-    PRIV_REQUIRES driver bt nvs_flash
+    PRIV_REQUIRES
+        esp_driver_gpio
+        esp_driver_i2c
+        esp_driver_i2s
+        esp_driver_dac
+        bt
+        nvs_flash
+        esp_codec_dev
     WHOLE_ARCHIVE
 )

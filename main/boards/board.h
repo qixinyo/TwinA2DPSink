@@ -1,5 +1,5 @@
-#ifndef TWIN_A2DP_SINK_MAIN_BOARD_INCLUDE_BOARD_H_
-#define TWIN_A2DP_SINK_MAIN_BOARD_INCLUDE_BOARD_H_
+#ifndef TWIN_A2DP_SINK_MAIN_BOARD_BOARD_H_
+#define TWIN_A2DP_SINK_MAIN_BOARD_BOARD_H_
 
 #include "audio_codec.h"
 #include "audio_codec_type.h"
@@ -28,7 +28,7 @@ class Board {
 
   // Returns the board codec, or nullptr when no driver is registered.
   virtual AudioCodec* GetAudioCodec();
-  // Records board metadata. Codec driver init remains deferred.
+  // Records board metadata and leaves codec access to GetAudioCodec.
   virtual void Initialize();
 
  protected:
@@ -40,4 +40,4 @@ void* CreateBoard();
 
 }  // namespace twin_a2dp_sink
 
-#endif  // TWIN_A2DP_SINK_MAIN_BOARD_INCLUDE_BOARD_H_
+#endif  // TWIN_A2DP_SINK_MAIN_BOARD_BOARD_H_

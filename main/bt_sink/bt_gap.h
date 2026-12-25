@@ -1,5 +1,5 @@
-#ifndef TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_GAP_H_
-#define TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_GAP_H_
+#ifndef TWIN_A2DP_SINK_MAIN_BT_SINK_BT_GAP_H_
+#define TWIN_A2DP_SINK_MAIN_BT_SINK_BT_GAP_H_
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -39,4 +39,4 @@ void BtGapGetPeerBda(esp_bd_addr_t out_bda);
 }  // namespace twin_a2dp_sink
 #endif
 
-#endif  // TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_GAP_H_
+#endif  // TWIN_A2DP_SINK_MAIN_BT_SINK_BT_GAP_H_

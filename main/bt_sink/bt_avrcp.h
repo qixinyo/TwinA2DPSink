@@ -1,5 +1,5 @@
-#ifndef TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_AVRCP_H_
-#define TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_AVRCP_H_
+#ifndef TWIN_A2DP_SINK_MAIN_BT_SINK_BT_AVRCP_H_
+#define TWIN_A2DP_SINK_MAIN_BT_SINK_BT_AVRCP_H_
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,4 +35,4 @@ uint8_t BtAvrcpGetVolume(void);
 }  // namespace twin_a2dp_sink
 #endif
 
-#endif  // TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_AVRCP_H_
+#endif  // TWIN_A2DP_SINK_MAIN_BT_SINK_BT_AVRCP_H_
