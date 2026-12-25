@@ -1,12 +1,12 @@
 set(SOURCES
-    "main.cpp"
-    "audio/audio_codec.cpp"
-    "audio/audio_codec_type.cpp"
-    "board/board.cpp"
-    "bt_sink/bt_sink.cpp"
-    "bt_sink/bt_gap.cpp"
-    "bt_sink/bt_a2dp_sink.cpp"
-    "bt_sink/bt_avrcp.cpp"
+    "main.cc"
+    "audio/audio_codec.cc"
+    "audio/audio_codec_type.cc"
+    "board/board.cc"
+    "bt_sink/bt_sink.cc"
+    "bt_sink/bt_gap.cc"
+    "bt_sink/bt_a2dp_sink.cc"
+    "bt_sink/bt_avrcp.cc"
 )
 
 set(INCLUDE_DIRS

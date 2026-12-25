@@ -1,30 +1,34 @@
-#pragma once
+#ifndef TWIN_A2DP_SINK_MAIN_AUDIO_INCLUDE_AUDIO_CODEC_TYPE_H_
+#define TWIN_A2DP_SINK_MAIN_AUDIO_INCLUDE_AUDIO_CODEC_TYPE_H_
 
 #ifdef __cplusplus
+namespace twin_a2dp_sink {
 extern "C" {
 #endif
 
 typedef enum {
-    AUDIO_CODEC_TYPE_NONE = 0,
-    AUDIO_CODEC_TYPE_ES8311,
-    AUDIO_CODEC_TYPE_ES8388,
-} audio_codec_type_t;
+  kAudioCodecTypeNone = 0,
+  kAudioCodecTypeEs8311,
+  kAudioCodecTypeEs8388,
+} AudioCodecTypeId;
 
-const char* audio_codec_type_name(audio_codec_type_t type);
-
-#ifdef __cplusplus
-}
-#endif
+// Returns a stable name for the C codec identifier `type`.
+const char* AudioCodecTypeName(AudioCodecTypeId type);
 
 #ifdef __cplusplus
+}  // extern "C"
+
 enum class AudioCodecType {
-    None = AUDIO_CODEC_TYPE_NONE,
-    Es8311 = AUDIO_CODEC_TYPE_ES8311,
-    Es8388 = AUDIO_CODEC_TYPE_ES8388,
+  kNone = kAudioCodecTypeNone,
+  kEs8311 = kAudioCodecTypeEs8311,
+  kEs8388 = kAudioCodecTypeEs8388,
 };
 
-inline const char* AudioCodecTypeName(AudioCodecType type)
-{
-    return audio_codec_type_name(static_cast<audio_codec_type_t>(type));
+// Returns a stable name for the C++ codec identifier `type`.
+inline const char* AudioCodecTypeName(AudioCodecType type) {
+  return AudioCodecTypeName(static_cast<AudioCodecTypeId>(type));
 }
+}  // namespace twin_a2dp_sink
 #endif
+
+#endif  // TWIN_A2DP_SINK_MAIN_AUDIO_INCLUDE_AUDIO_CODEC_TYPE_H_

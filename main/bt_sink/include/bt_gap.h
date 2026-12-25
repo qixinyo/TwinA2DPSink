@@ -1,27 +1,42 @@
-#pragma once
+#ifndef TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_GAP_H_
+#define TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_GAP_H_
+
+#include <stdbool.h>
+#include <stdint.h>
 
 #include <esp_bt_defs.h>
 #include <esp_err.h>
-#include <stdbool.h>
-#include <stdint.h>
+
+#ifdef __cplusplus
+namespace twin_a2dp_sink {
+#endif
+
+inline constexpr char kBtGapDeviceName[] = "TwinA2DPSink";
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define BT_GAP_DEVICE_NAME "TwinA2DPSink"
+// Initializes NVS and the Classic Bluetooth GAP stack.
+esp_err_t BtGapInit(void);
+// Tears down the GAP stack.
+esp_err_t BtGapDeinit(void);
 
-esp_err_t bt_gap_init(void);
-esp_err_t bt_gap_deinit(void);
+// Makes the device connectable and discoverable when `enable` is true.
+esp_err_t BtGapSetDiscoverable(bool enable);
+// Starts inquiry for `inquiry_len` units. Zero selects the default length.
+esp_err_t BtGapStartDiscovery(uint8_t inquiry_len);
+// Cancels an in-progress inquiry.
+esp_err_t BtGapStopDiscovery(void);
 
-esp_err_t bt_gap_set_discoverable(bool enable);
-esp_err_t bt_gap_start_discovery(uint8_t inquiry_len);
-esp_err_t bt_gap_stop_discovery(void);
-
-bool bt_gap_is_stack_ready(void);
-bool bt_gap_is_connected(void);
-void bt_gap_get_peer_bda(esp_bd_addr_t out_bda);
+bool BtGapIsStackReady(void);
+bool BtGapIsConnected(void);
+// Copies the current peer address into `out_bda`. `out_bda` may be null.
+void BtGapGetPeerBda(esp_bd_addr_t out_bda);
 
 #ifdef __cplusplus
-}
+}  // extern "C"
+}  // namespace twin_a2dp_sink
 #endif
+
+#endif  // TWIN_A2DP_SINK_MAIN_BT_SINK_INCLUDE_BT_GAP_H_
