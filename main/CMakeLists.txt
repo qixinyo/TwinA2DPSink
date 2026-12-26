@@ -3,6 +3,7 @@ set(SOURCES
     "audio/audio_codec.cc"
     "audio/audio_codec_type.cc"
     "audio/audio_i2c_bus.cc"
+    "audio/audio_playback.cc"
     "audio/codecs/es8311_audio_codec.cc"
     "audio/codecs/es7243_audio_codec.cc"
     "audio/codecs/es8374_audio_codec.cc"
@@ -55,6 +56,7 @@ idf_component_register(
         esp_driver_i2c
         esp_driver_i2s
         esp_driver_dac
+        esp_ringbuf
         bt
         nvs_flash
         esp_codec_dev

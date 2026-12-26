@@ -1,12 +1,13 @@
 #include "bt_a2dp_sink.h"
 
-#include <inttypes.h>
-#include <stdint.h>
+#include <cinttypes>
+#include <cstdint>
 
 #include <esp_a2dp_api.h>
 #include <esp_err.h>
 #include <esp_log.h>
 
+#include "audio_playback.h"
 #include "bt_gap.h"
 
 namespace twin_a2dp_sink {
@@ -19,6 +20,7 @@ bool inited = false;
 bool connected = false;
 bool streaming = false;
 uint32_t sample_rate = 44100;
+int channel_count = 2;
 uint32_t pcm_packets = 0;
 uint32_t pcm_bytes = 0;
 esp_a2d_conn_hdl_t conn_hdl = ESP_A2D_INVALID_CONN_HDL;
@@ -37,11 +39,19 @@ int SbcSampleRate(const esp_a2d_cie_sbc_t& sbc) {
   return 16000;
 }
 
+// Returns the PCM channel count encoded by `sbc`.
+int SbcChannelCount(const esp_a2d_cie_sbc_t& sbc) {
+  if (sbc.ch_mode & ESP_A2D_SBC_CIE_CH_MODE_MONO) {
+    return 1;
+  }
+  return 2;
+}
+
 // Handles A2DP connection, audio, and codec configuration events.
 void A2dpCb(esp_a2d_cb_event_t event, esp_a2d_cb_param_t* param) {
   switch (event) {
     case ESP_A2D_CONNECTION_STATE_EVT: {
-      uint8_t* bda = param->conn_stat.remote_bda;
+      const uint8_t* bda = param->conn_stat.remote_bda;
       ESP_LOGI(kTag, "connection state=%d [%02x:%02x:%02x:%02x:%02x:%02x]",
                param->conn_stat.state, bda[0], bda[1], bda[2], bda[3], bda[4],
                bda[5]);
@@ -54,6 +64,7 @@ void A2dpCb(esp_a2d_cb_event_t event, esp_a2d_cb_param_t* param) {
         connected = false;
         streaming = false;
         conn_hdl = ESP_A2D_INVALID_CONN_HDL;
+        AudioPlaybackFlush();
         BtGapSetDiscoverable(true);
       }
       break;
@@ -64,15 +75,20 @@ void A2dpCb(esp_a2d_cb_event_t event, esp_a2d_cb_param_t* param) {
       if (streaming) {
         pcm_packets = 0;
         pcm_bytes = 0;
+      } else {
+        AudioPlaybackFlush();
       }
       break;
     case ESP_A2D_AUDIO_CFG_EVT:
       if (param->audio_cfg.mcc.type == ESP_A2D_MCT_SBC) {
         sample_rate = static_cast<uint32_t>(
             SbcSampleRate(param->audio_cfg.mcc.cie.sbc_info));
+        channel_count = SbcChannelCount(param->audio_cfg.mcc.cie.sbc_info);
       }
-      ESP_LOGI(kTag, "codec cfg type=%d sample_rate=%" PRIu32,
-               param->audio_cfg.mcc.type, sample_rate);
+      AudioPlaybackSetStreamFormat(static_cast<int>(sample_rate),
+                                   channel_count);
+      ESP_LOGI(kTag, "codec cfg type=%d sample_rate=%" PRIu32 " channels=%d",
+               param->audio_cfg.mcc.type, sample_rate, channel_count);
       break;
     case ESP_A2D_PROF_STATE_EVT:
       ESP_LOGI(kTag, "profile %s",
@@ -93,16 +109,19 @@ void A2dpCb(esp_a2d_cb_event_t event, esp_a2d_cb_param_t* param) {
   }
 }
 
-// Counts decoded PCM packets until the board codec driver is ready.
+// Copies decoded PCM into the playback path. The callback buffer is reused
+// by the Bluetooth stack after this function returns.
 void A2dpDataCb(const uint8_t* data, uint32_t len) {
   if (data == nullptr || len == 0) {
     return;
   }
 
-  // Internal SBC decoder already produced PCM. Speaker output waits for the
-  // board codec driver; keep the stream counters for bring-up.
   ++pcm_packets;
   pcm_bytes += len;
+  esp_err_t err = AudioPlaybackPushPcm(data, len);
+  if (err != ESP_OK && err != ESP_ERR_NO_MEM) {
+    ESP_LOGW(kTag, "playback push failed: %s", esp_err_to_name(err));
+  }
   if ((pcm_packets % 100) == 0) {
     ESP_LOGI(kTag, "PCM packets=%" PRIu32 " bytes=%" PRIu32 " rate=%" PRIu32,
              pcm_packets, pcm_bytes, sample_rate);
@@ -152,6 +171,7 @@ esp_err_t BtA2dpSinkDeinit(void) {
   inited = false;
   connected = false;
   streaming = false;
+  AudioPlaybackFlush();
   return ESP_OK;
 }
 
